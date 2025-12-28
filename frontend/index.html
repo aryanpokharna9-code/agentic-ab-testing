@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A/B Headline Test</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f5f7fa;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .container {
+            background: #ffffff;
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #333333;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 14px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .accept {
+            background-color: #2ecc71; /* Green */
+        }
+
+        .reject {
+            background-color: #e74c3c; /* Red */
+        }
+
+        .accept:hover {
+            background-color: #27ae60;
+        }
+
+        .reject:hover {
+            background-color: #c0392b;
+        }
+
+        .note {
+            margin-top: 25px;
+            font-size: 14px;
+            color: #777777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1 id="headline">Loading...</h1>
+
+    <div class="buttons">
+        <button class="accept" onclick="sendClick('accept')">
+            Accept
+        </button>
+
+        <button class="reject" onclick="sendClick('reject')">
+            Reject
+        </button>
+    </div>
+
+    <div class="note">
+        Your response helps improve future headlines
+    </div>
+    <div class="dashboard-link">
+    <a href="http://localhost:8501" target="_blank">
+        View A/B Testing Dashboard →
+    </a>
+</div>
+</div>
+
+<script>
+let headlineId = null;
+let alreadyLoaded = false;
+
+function loadHeadline() {
+    // Prevent multiple fetches during reload loops
+    if (alreadyLoaded) return;
+    alreadyLoaded = true;
+
+    fetch("/headline")
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Network response was not ok");
+            }
+            return response.json();
+        })
+        .then(data => {
+            document.getElementById("headline").innerText = data.text;
+            headlineId = data.id;
+        })
+        .catch(error => {
+            console.error("Fetch error:", error);
+            document.getElementById("headline").innerText =
+                "Backend not reachable. Please refresh.";
+            alreadyLoaded = false;
+        });
+}
+
+function sendClick(action) {
+    if (!headlineId) return;
+
+    fetch(`/click/${headlineId}/${action}`, {
+        method: "POST"
+    });
+}
+
+// Load headline once when page loads
+window.onload = loadHeadline;
+</script>
+
+
+</body>
+</html>
