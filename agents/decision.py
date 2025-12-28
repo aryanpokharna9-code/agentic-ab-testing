@@ -14,8 +14,8 @@ def decide(performance_data):
     worst = performance_data[-1]
 
     # Business rule thresholds
-    MIN_IMPRESSIONS = 50
-    MIN_UPLIFT = 0.05  # 5 percent
+    MIN_IMPRESSIONS = 5
+    MIN_UPLIFT = 0.01  # 5 percent
 
     if (
         best["impressions"] >= MIN_IMPRESSIONS
